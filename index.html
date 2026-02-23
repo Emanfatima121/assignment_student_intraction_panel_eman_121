@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Interaction Panel</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      transition: background-color 0.4s ease, color 0.3s ease;
+      line-height: 1.6;
+    }
+    
+    .light-theme {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      min-height: 100vh;
+    }
+    
+    .dark-theme {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+    }
+    
+    .container {
+      padding: 60px 24px;
+    }
+    
+    .wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    
+    .header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    
+    .light-theme .header h1 {
+      background: linear-gradient(135deg, #1e293b 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .dark-theme .header h1 {
+      background: linear-gradient(135deg, #f1f5f9 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .header p {
+      font-size: 16px;
+      opacity: 0.7;
+    }
+    
+    .light-theme .header p {
+      color: #64748b;
+    }
+    
+    .dark-theme .header p {
+      color: #94a3b8;
+    }
+    
+    /* Section Cards */
+    .section {
+      margin-bottom: 24px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .light-theme .section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .dark-theme .section {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    .section-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid;
+    }
+    
+    .light-theme .section-header {
+      border-color: #e2e8f0;
+    }
+    
+    .dark-theme .section-header {
+      border-color: #334155;
+    }
+    
+    .section-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    
+    .light-theme .section-number {
+      background: #6366f1;
+      color: white;
+    }
+    
+    .dark-theme .section-number {
+      background: #818cf8;
+      color: white;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .light-theme .section-title {
+      color: #1e293b;
+    }
+    
+    .dark-theme .section-title {
+      color: #f1f5f9;
+    }
+    
+    .section-content {
+      padding: 24px;
+    }
+    
+    /* Status Section */
+    .status-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    .status-dot.logged-in {
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+    }
+    
+    .status-dot.logged-out {
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    
+    .status-text {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .light-theme .status-text.logged-in { color: #10b981; }
+    .light-theme .status-text.logged-out { color: #ef4444; }
+    .dark-theme .status-text.logged-in { color: #34d399; }
+    .dark-theme .status-text.logged-out { color: #f87171; }
+    
+    /* Buttons */
+    .btn {
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+    
+    .light-theme .btn {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: white;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    }
+    
+    .light-theme .btn:hover {
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .dark-theme .btn {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      color: white;
+      box-shadow: 0 4px 14px rgba(129, 140, 248, 0.3);
+    }
+    
+    .dark-theme .btn:hover {
+      box-shadow: 0 6px 20px rgba(129, 140, 248, 0.4);
+      transform: translateY(-2px);
+    }
+    
+    .btn.logout {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+    
+    .btn.logout:hover {
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+    
+    /* Counter Section */
+    .counter-container {
+      text-align: center;
+    }
+    
+    .counter-label {
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    
+    .light-theme .counter-label { color: #64748b; }
+    .dark-theme .counter-label { color: #94a3b8; }
+    
+    .counter-display {
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1;
+      margin: 16px 0;
+    }
+    
+    .light-theme .counter-display {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .dark-theme .counter-display {
+      background: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Theme Section */
+    .theme-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .theme-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .theme-icon {
+      font-size: 28px;
+    }
+    
+    .theme-text {
+      font-size: 16px;
+      font-weight: 500;
+    }
+    
+    .light-theme .theme-text { color: #1e293b; }
+    .dark-theme .theme-text { color: #f1f5f9; }
+    
+    /* Mounted Section */
+    .mounted-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .mounted-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    
+    .light-theme .mounted-badge {
+      background: #d1fae5;
+      color: #059669;
+    }
+    
+    .dark-theme .mounted-badge {
+      background: #064e3b;
+      color: #34d399;
+    }
+    
+    .console-hint {
+      font-size: 14px;
+      font-style: italic;
+    }
+    
+    .light-theme .console-hint { color: #94a3b8; }
+    .dark-theme .console-hint { color: #64748b; }
+    
+    /* Feedback Section */
+    .feedback-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .feedback-label {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .light-theme .feedback-label { color: #475569; }
+    .dark-theme .feedback-label { color: #cbd5e1; }
+    
+    .feedback-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 16px;
+      font-family: inherit;
+      border: 2px solid;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+    
+    .light-theme .feedback-input {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #1e293b;
+    }
+    
+    .light-theme .feedback-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+    
+    .dark-theme .feedback-input {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    
+    .dark-theme .feedback-input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.1);
+    }
+    
+    .feedback-input::placeholder {
+      opacity: 0.5;
+    }
+    
+    .feedback-display {
+      padding: 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      border-left: 4px solid;
+    }
+    
+    .light-theme .feedback-display {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #6366f1;
+    }
+    
+    .dark-theme .feedback-display {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #818cf8;
+    }
+    
+    .feedback-display strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .light-theme .feedback-display strong { color: #64748b; }
+    .dark-theme .feedback-display strong { color: #94a3b8; }
+    
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 32px 0;
+      font-size: 13px;
+    }
+    
+    .light-theme .footer { color: #94a3b8; }
+    .dark-theme .footer { color: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Main App Component
+    function App() {
+      // useState for Login Status
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      
+      // useState for Click Counter
+      const [clickCount, setClickCount] = useState(0);
+      
+      // useState for Theme
+      const [isDarkTheme, setIsDarkTheme] = useState(false);
+      
+      // useState for Feedback Input
+      const [feedback, setFeedback] = useState('');
+
+      // useEffect for Component Load Message (runs only once on mount)
+      useEffect(() => {
+        console.log('Component Loaded');
+      }, []); // Empty dependency array ensures it runs only once
+
+      // Handlers
+      const handleLoginToggle = () => {
+        setIsLoggedIn(!isLoggedIn);
+      };
+
+      const handleClickMe = () => {
+        setClickCount(clickCount + 1);
+      };
+
+      const handleThemeToggle = () => {
+        setIsDarkTheme(!isDarkTheme);
+      };
+
+      const handleFeedbackChange = (e) => {
+        setFeedback(e.target.value);
+      };
+
+      const themeClass = isDarkTheme ? 'dark-theme' : 'light-theme';
+
+      return (
+        <div className={themeClass}>
+          <div className="container">
+            <div className="wrapper">
+              {/* Header */}
+              <header className="header">
+                <h1>Student Interaction Panel</h1>
+                <p>React Hooks Demo - useState & useEffect</p>
+              </header>
+
+              {/* 1. Login Status Section */}
+              <section className="section">
+                <div className="section-header">
+                  <div className="section-number">1</div>
+                  <h2 className="section-title">Login Status</h2>
+                </div>
+                <div className="section-content">
+                  <div className="status-display">
+                    <div className="status-indicator">
+                      <div className={`status-dot ${isLoggedIn ? 'logged-in' : 'logged-out'}`}></div>
+                      <span className={`status-text ${isLoggedIn ? 'logged-in' : 'logged-out'}`}>
+                        User {isLoggedIn ? 'Logged In' : 'Logged Out'}
+                      </span>
+                    </div>
+                    <button className={`btn ${isLoggedIn ? 'logout' : ''}`} onClick={handleLoginToggle}>
+                      {isLoggedIn ? 'Logout' : 'Login'}
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* 2. Click Counter Section */}
+              <section className="section">
+                <div className="section-header">
+                  <div className="section-number">2</div>
+                  <h2 className="section-title">Click Counter</h2>
+                </div>
+                <div className="section-content">
+                  <div className="counter-container">
+                    <p className="counter-label">Total Clicks</p>
+                    <div className="counter-display">{clickCount}</div>
+                    <button className="btn" onClick={handleClickMe}>
+                      Click Me
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* 3. Theme Switcher Section */}
+              <section className="section">
+                <div className="section-header">
+                  <div className="section-number">3</div>
+                  <h2 className="section-title">Theme Switcher</h2>
+                </div>
+                <div className="section-content">
+                  <div className="theme-display">
+                    <div className="theme-info">
+                      <span className="theme-icon">{isDarkTheme ? '🌙' : '☀️'}</span>
+                      <span className="theme-text">Current Theme: <strong>{isDarkTheme ? 'Dark' : 'Light'}</strong></span>
+                    </div>
+                    <button className="btn" onClick={handleThemeToggle}>
+                      Switch to {isDarkTheme ? 'Light' : 'Dark'}
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* 4. Component Load Message */}
+              <section className="section">
+                <div className="section-header">
+                  <div className="section-number">4</div>
+                  <h2 className="section-title">Component Load Message</h2>
+                </div>
+                <div className="section-content">
+                  <div className="mounted-info">
+                    <span className="mounted-badge">
+                      ✓ Component mounted
+                    </span>
+                    <span className="console-hint">Check browser console (F12)</span>
+                  </div>
+                </div>
+              </section>
+
+              {/* 5. Feedback Input Section */}
+              <section className="section">
+                <div className="section-header">
+                  <div className="section-number">5</div>
+                  <h2 className="section-title">Simple Feedback Input</h2>
+                </div>
+                <div className="section-content">
+                  <div className="feedback-form">
+                    <label className="feedback-label" htmlFor="feedback">
+                      Enter your feedback:
+                    </label>
+                    <input
+                      id="feedback"
+                      type="text"
+                      className="feedback-input"
+                      placeholder="Type your feedback here..."
+                      value={feedback}
+                      onChange={handleFeedbackChange}
+                    />
+                    <div className="feedback-display">
+                      <strong>Your Feedback:</strong>
+                      {feedback || 'No feedback entered yet'}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Footer */}
+              <footer className="footer">
+                Built with React Hooks • useState & useEffect
+              </footer>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
